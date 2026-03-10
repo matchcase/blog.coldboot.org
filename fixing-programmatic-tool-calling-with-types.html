@@ -3,9 +3,9 @@
 Anthropic recently introduced <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling">Programmatic Tool Calling</a>, which lets Large Language Models write Python programs to orchestrate multiple tool calls with loops, conditionals, and error handling. It is a very powerful method to have an agent run a huge number of tool calls without filling up its context window, and also avoid the latency of the usual call-one-tool-at-a-time loop.
 </p><p>
 This approach works great in demos, however it runs into a number of issues in production, and they all have the same root cause: Python is <i>too expressive</i> for this job. I created a small, <i>restricted</i> programming language called <a href="https://github.com/matchcase/lambda-tool">λ-Tool</a> in OCaml to solve this problem, and it catches four common tool calling issues at <b>compile time</b>, before a single tool call is made.
-</p><div id="outline-container-orgcedef29" class="outline-2">
-<h2 id="orgcedef29">The Issues</h2>
-<div id="text-orgcedef29" class="outline-text-2">
+</p><div id="outline-container-orge1dcca9" class="outline-2">
+<h2 id="orge1dcca9">The Issues</h2>
+<div id="text-orge1dcca9" class="outline-text-2">
 <p>
 Say you have a support agent. A customer writes in: &quot;I was charged twice.&quot; The LLM looks up the account, issues a refund, sends a reply. Here's the Python code it generates:
 </p>
@@ -51,9 +51,9 @@ The reply gets sent even when the refund fails, because <code>send_reply</code> 
 The same bugs show up everywhere LLMs compose tools. An incident response bot retries a deployment rollback on timeout, re-deploying the broken version. A meeting bot creates a Jira ticket, the call fails, but sends a Slack message referencing the ticket key anyway. Wrong fields, unhandled errors, unsafe retry, unbounded loops.
 </p>
 </div>
-</div><div id="outline-container-orgb87e0b4" class="outline-2">
-<h2 id="orgb87e0b4">λ-Tool</h2>
-<div id="text-orgb87e0b4" class="outline-text-2">
+</div><div id="outline-container-orgdcffeaa" class="outline-2">
+<h2 id="orgdcffeaa">λ-Tool</h2>
+<div id="text-orgdcffeaa" class="outline-text-2">
 <p>
 <a href="https://github.com/matchcase/lambda-tool">λ-Tool</a> makes these four bugs compile-time type errors; the LLM generates λ-Tool code instead of Python, then a type checker verifies the code before any tool runs. If the code is wrong, the LLM gets a type error, fixes it, and resubmits. Nothing executed, so the retry is free.
 </p>
@@ -87,7 +87,7 @@ tool send_reply: {</span><span style="color: #e4b8c6;">to</span><span style="col
 <p>
 Every tool declares its input type, output type, and effects (<code>Read</code>, <code>Write</code>). The types are how the checker knows what fields exist. If the LLM writes <code>account.plan</code>, it gets:
 </p>
-<pre id="org1219d03" class="example">
+<pre id="org00e2af9" class="example">
 Field 'plan' not found in record type
   {id: String, subscription_tier: String, email: String, last_charge_cents: Int}
 </pre>
@@ -129,9 +129,9 @@ Effectful iteration uses <code>traverse</code>, which short-circuits on the firs
 Unlike Python-based Programmatic Tool Calling implementations, λ-Tool does not require a sandbox because the restrictiveness <i>is</i> the sandbox.
 </p>
 </div>
-</div><div id="outline-container-org29dbcb9" class="outline-2">
-<h2 id="org29dbcb9">Why Types</h2>
-<div id="text-org29dbcb9" class="outline-text-2">
+</div><div id="outline-container-org38b855b" class="outline-2">
+<h2 id="org38b855b">Why Types</h2>
+<div id="text-org38b855b" class="outline-text-2">
 <p>
 The idea of restricting a language to prevent errors goes back to Alonzo Church, who <a href="https://plato.stanford.edu/entries/type-theory-church/">added types to his lambda calculus</a> in 1940 specifically to forbid nonsense like applying a number to a number. The typed version could express fewer programs, and yet that was the point: the programs you lose are exactly the ones you don't want. Robin Milner took this further with ML, adding type inference and mandatory pattern matching, so the compiler could prove you'd handled every case before the code ran. The <a href="https://cs3110.github.io/textbook/chapters/adv/curry-howard.html">Curry-Howard correspondence</a> formalized why this works: types are propositions, programs are proofs, and a type checker is a proof checker. When λ-Tool rejects a program that doesn't handle <code>Err</code>, it's rejecting an incomplete proof.
 </p>
@@ -157,11 +157,11 @@ A refund token, an API nonce, a deployment rollback: these are resources that sh
 Jane Street routes hundreds of billions of dollars through OCaml, a direct descendant of ML, because its type system catches at compile time what would be runtime crashes in Python. λ-Tool applies the same tradition to the problem of tool composition by language models.
 </p>
 </div>
-</div><div id="outline-container-org81e237d" class="outline-2">
-<h2 id="org81e237d">Results</h2>
-<div id="text-org81e237d" class="outline-text-2">
+</div><div id="outline-container-org29bc187" class="outline-2">
+<h2 id="org29bc187">Results</h2>
+<div id="text-org29bc187" class="outline-text-2">
 <p>
-I ran both Claude Sonnet and Haiku against 8 PTC tasks, generating both Python and λ-Tool. Both models generated valid λ-Tool on the first try over 94% of the time. The remaining ~4% were parse errors, caught instantly before any tool runs.
+I ran both Claude Sonnet and Haiku against 8 PTC tasks, generating both Python and λ-Tool. Both models generated valid λ-Tool on the first try over 96% of the time. The remaining ~4% were parse errors, caught instantly before any tool runs.
 </p>
 
 <p>
@@ -172,9 +172,9 @@ In this experiment, every λ-Tool program that parsed also typed correctly, and 
 The full experiment setup and results are in the <a href="https://github.com/matchcase/lambda-tool/raw/main/paper/main.pdf">paper</a>.
 </p>
 </div>
-</div><div id="outline-container-org8324efb" class="outline-2">
-<h2 id="org8324efb">Implementation</h2>
-<div id="text-org8324efb" class="outline-text-2">
+</div><div id="outline-container-orgf104852" class="outline-2">
+<h2 id="orgf104852">Implementation</h2>
+<div id="text-orgf104852" class="outline-text-2">
 <p>
 <a href="https://github.com/matchcase/lambda-tool">λ-Tool</a> is ~2,500 lines of OCaml, containing a lexer, parser, bidirectional type checker, and interpreter. The type checker has 178 tests across three suites, plus 200,000 QCheck-generated random well-typed programs, with zero counterexamples of the type system's guarantees.
 </p>
@@ -203,9 +203,9 @@ The <a href="https://github.com/matchcase/lambda-tool-python">Python package</a>
 <a href="https://github.com/matchcase/minilambda">minilambda</a> is a basic (~200 LoC) demo agent that uses this Python package for tool calling. Claude generates λ-Tool code, the type checker verifies it, the interpreter executes it with real Python callbacks. It processes a batch of orders, which includes charging cards and sending receipts, with a simulated ~30% card decline rate. The type system forces Claude to handle the failures, because the code won't compile otherwise.
 </p>
 </div>
-</div><div id="outline-container-orgc5ca6fe" class="outline-2">
-<h2 id="orgc5ca6fe">Links</h2>
-<div id="text-orgc5ca6fe" class="outline-text-2">
+</div><div id="outline-container-org18e63ca" class="outline-2">
+<h2 id="org18e63ca">Links</h2>
+<div id="text-org18e63ca" class="outline-text-2">
 <ul class="org-ul">
 <li><a href="https://github.com/matchcase/lambda-tool">λ-Tool</a>: OCaml type checker and interpreter</li>
 <li><a href="https://github.com/matchcase/lambda-tool-python">lambda-tool-python</a>: Python package</li>
@@ -214,11 +214,11 @@ The <a href="https://github.com/matchcase/lambda-tool-python">Python package</a>
 <li><a href="https://github.com/matchcase/lambda-tool/blob/main/skill.md">skill.md</a>: the prompt that teaches Claude to generate λ-Tool code</li>
 </ul>
 </div>
-</div><div id="outline-container-org2f1e3d2" class="outline-2">
-<h2 id="org2f1e3d2">About Me</h2>
-<div id="text-org2f1e3d2" class="outline-text-2">
+</div><div id="outline-container-org3d8ee96" class="outline-2">
+<h2 id="org3d8ee96">About Me</h2>
+<div id="text-org3d8ee96" class="outline-text-2">
 <p>
-My name is <a href="https://coldboot.org">Sarthak</a> and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to <a href="mailto:shahsarthakw@gmail.com">reach out</a>.
+My name is <a href="https://blog.coldboot.org/about">Sarthak</a> and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to <a href="mailto:shahsarthakw@gmail.com">reach out</a>.
 </p>
 </div>
 </div></div><s-e-i-a></s-e-i-a><footer class="text-center"><script src="js/switch.js"></script><p class="copyright">© 2023-26 Sarthak Shah • Built with <a href="https://dthompson.us/projects/haunt.html">Haunt</a></p><link rel="webmention" href="https://webmention.io/blog.coldboot.org/webmention" /><link rel="pingback" href="https://webmention.io/blog.coldboot.org/xmlrpc" /><link rel="me" href="mailto:shahsarthakw@gmail.com" /><p class="copyright"><a class="cc-button" href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-sa.svg" height="31" /></a><a class="cc-button" href="https://www.gnu.org/software/emacs/"><img src="images/made-with-emacs.png" /></a><a class="cc-button" href="http://www.catb.org/jargon/html/"><img src="images/glider.svg" height="31" /></a><a class="cc-button" href="https://github.com/matchcase/blog.coldboot.org"><img src="images/get-the-source.png" height="31" /></a><a class="cc-button" href="https://gnu.org"><img src="images/gnubanner.gif" /></a></p></footer></div></body>
