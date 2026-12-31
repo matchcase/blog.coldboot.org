@@ -43,7 +43,7 @@
               (h2 "Hello 👋")
               (p "I’m Sarthak Shah, a Security Engineer at Citadel AI in Tokyo. I like mathematics, pixel art and music.")
               (p "I study AI security, agent runtimes and ML theory.")
-              (p "I previously worked on Bluetooth fuzzing with Prof. Kasper Rasmussen at Oxford’s Department of Computer Science and on "
+              (p "I was previously a Recognized Student at Oxford’s Department of Computer Science, where I worked on Bluetooth fuzzing with Prof. Kasper Rasmussen, and I built "
                  ,(anchor "parameterized packages" "https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz")
                  " for GNU Guix during Google Summer of Code 2023.")
               (p "Find my work at "
