@@ -64,14 +64,6 @@
       ((head . tail)
        (loop tail (cons head result))))))
 
-(define (kebabify str)
-  (string-map
-    (lambda (x)
-      (if (eq? x #\Space) 
-        #\-
-        (char-downcase x)))
-    str))
-
 (define lispy-theme
   (theme #:name "lispy"
          #:layout
@@ -84,7 +76,6 @@
                          (src "js/seia.js")))
               (script "if (localStorage.theme) 
                       document.documentElement.setAttribute('data-theme', localStorage.theme);")
-              ,(stylesheet "reset")
               ,(stylesheet "fonts")
               ,(stylesheet "blog"))
              (body
@@ -130,7 +121,7 @@
                  (ul ,@(map (lambda (tag)
                               `(li "#:"
                                    (a (@ (href ,(string-append "/feeds/tags/"
-                                                               tag ".xml")))
+                                                               (kebabify tag) ".xml")))
                                       ,tag)))
                             (assq-ref (post-metadata post) 'tags))))
              (div (@ (class "post"))

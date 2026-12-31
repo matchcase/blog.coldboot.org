@@ -1,0 +1,5 @@
+# Keep unpublished drafts, local build output, and editor autosaves out of GitHub Pages
+src/drafts/
+src/site/
+#*#
+*~

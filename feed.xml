@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>(blog . (coldboot . org))</title><id>https://blog.coldboot.org/feed.xml</id><subtitle>Recent Posts</subtitle><updated>2026-03-10T06:46:02Z</updated><link href="https://blog.coldboot.org/feed.xml" rel="self" /><link href="https://blog.coldboot.org" /><entry><title>Fixing Programmatic Tool Calling With Types</title><id>https://blog.coldboot.org/fixing-programmatic-tool-calling-with-types.html</id><author><name>Sarthak Shah</name><email>shahsarthakw@gmail.com</email></author><updated>2026-03-10T13:37:00Z</updated><link href="https://blog.coldboot.org/fixing-programmatic-tool-calling-with-types.html" rel="alternate" /><content type="html">&lt;p&gt;
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>(blog . (coldboot . org))</title><id>https://blog.coldboot.org/feed.xml</id><subtitle>Recent Posts</subtitle><updated>2026-12-26T20:31:06Z</updated><link href="https://blog.coldboot.org/feed.xml" rel="self" /><link href="https://blog.coldboot.org" /><entry><title>Fixing Programmatic Tool Calling With Types</title><id>https://blog.coldboot.org/fixing-programmatic-tool-calling-with-types.html</id><author><name>Sarthak Shah</name><email>shahsarthakw@gmail.com</email></author><updated>2026-03-10T13:37:00Z</updated><link href="https://blog.coldboot.org/fixing-programmatic-tool-calling-with-types.html" rel="alternate" /><content type="html">&lt;p&gt;
 Anthropic recently introduced &lt;a href=&quot;https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling&quot;&gt;Programmatic Tool Calling&lt;/a&gt;, which lets Large Language Models write Python programs to orchestrate multiple tool calls with loops, conditionals, and error handling. It is a very powerful method to have an agent run a huge number of tool calls without filling up its context window, and also avoid the latency of the usual call-one-tool-at-a-time loop.
 &lt;/p&gt;&lt;p&gt;
 This approach works great in demos, however it runs into a number of issues in production, and they all have the same root cause: Python is &lt;i&gt;too expressive&lt;/i&gt; for this job. I created a small, &lt;i&gt;restricted&lt;/i&gt; programming language called &lt;a href=&quot;https://github.com/matchcase/lambda-tool&quot;&gt;λ-Tool&lt;/a&gt; in OCaml to solve this problem, and it catches four common tool calling issues at &lt;b&gt;compile time&lt;/b&gt;, before a single tool call is made.
-&lt;/p&gt;&lt;div id=&quot;outline-container-orgcedef29&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;orgcedef29&quot;&gt;The Issues&lt;/h2&gt;
-&lt;div id=&quot;text-orgcedef29&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/p&gt;&lt;div id=&quot;outline-container-orge1dcca9&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;orge1dcca9&quot;&gt;The Issues&lt;/h2&gt;
+&lt;div id=&quot;text-orge1dcca9&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
 Say you have a support agent. A customer writes in: &amp;quot;I was charged twice.&amp;quot; The LLM looks up the account, issues a refund, sends a reply. Here's the Python code it generates:
 &lt;/p&gt;
@@ -50,9 +50,9 @@ The reply gets sent even when the refund fails, because &lt;code&gt;send_reply&l
 The same bugs show up everywhere LLMs compose tools. An incident response bot retries a deployment rollback on timeout, re-deploying the broken version. A meeting bot creates a Jira ticket, the call fails, but sends a Slack message referencing the ticket key anyway. Wrong fields, unhandled errors, unsafe retry, unbounded loops.
 &lt;/p&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-orgb87e0b4&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;orgb87e0b4&quot;&gt;λ-Tool&lt;/h2&gt;
-&lt;div id=&quot;text-orgb87e0b4&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-orgdcffeaa&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;orgdcffeaa&quot;&gt;λ-Tool&lt;/h2&gt;
+&lt;div id=&quot;text-orgdcffeaa&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
 &lt;a href=&quot;https://github.com/matchcase/lambda-tool&quot;&gt;λ-Tool&lt;/a&gt; makes these four bugs compile-time type errors; the LLM generates λ-Tool code instead of Python, then a type checker verifies the code before any tool runs. If the code is wrong, the LLM gets a type error, fixes it, and resubmits. Nothing executed, so the retry is free.
 &lt;/p&gt;
@@ -86,7 +86,7 @@ tool send_reply: {&lt;/span&gt;&lt;span style=&quot;color: #e4b8c6;&quot;&gt;to&
 &lt;p&gt;
 Every tool declares its input type, output type, and effects (&lt;code&gt;Read&lt;/code&gt;, &lt;code&gt;Write&lt;/code&gt;). The types are how the checker knows what fields exist. If the LLM writes &lt;code&gt;account.plan&lt;/code&gt;, it gets:
 &lt;/p&gt;
-&lt;pre id=&quot;org1219d03&quot; class=&quot;example&quot;&gt;
+&lt;pre id=&quot;org00e2af9&quot; class=&quot;example&quot;&gt;
 Field 'plan' not found in record type
   {id: String, subscription_tier: String, email: String, last_charge_cents: Int}
 &lt;/pre&gt;
@@ -128,9 +128,9 @@ Effectful iteration uses &lt;code&gt;traverse&lt;/code&gt;, which short-circuits
 Unlike Python-based Programmatic Tool Calling implementations, λ-Tool does not require a sandbox because the restrictiveness &lt;i&gt;is&lt;/i&gt; the sandbox.
 &lt;/p&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-org29dbcb9&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;org29dbcb9&quot;&gt;Why Types&lt;/h2&gt;
-&lt;div id=&quot;text-org29dbcb9&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-org38b855b&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;org38b855b&quot;&gt;Why Types&lt;/h2&gt;
+&lt;div id=&quot;text-org38b855b&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
 The idea of restricting a language to prevent errors goes back to Alonzo Church, who &lt;a href=&quot;https://plato.stanford.edu/entries/type-theory-church/&quot;&gt;added types to his lambda calculus&lt;/a&gt; in 1940 specifically to forbid nonsense like applying a number to a number. The typed version could express fewer programs, and yet that was the point: the programs you lose are exactly the ones you don't want. Robin Milner took this further with ML, adding type inference and mandatory pattern matching, so the compiler could prove you'd handled every case before the code ran. The &lt;a href=&quot;https://cs3110.github.io/textbook/chapters/adv/curry-howard.html&quot;&gt;Curry-Howard correspondence&lt;/a&gt; formalized why this works: types are propositions, programs are proofs, and a type checker is a proof checker. When λ-Tool rejects a program that doesn't handle &lt;code&gt;Err&lt;/code&gt;, it's rejecting an incomplete proof.
 &lt;/p&gt;
@@ -156,11 +156,11 @@ A refund token, an API nonce, a deployment rollback: these are resources that sh
 Jane Street routes hundreds of billions of dollars through OCaml, a direct descendant of ML, because its type system catches at compile time what would be runtime crashes in Python. λ-Tool applies the same tradition to the problem of tool composition by language models.
 &lt;/p&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-org81e237d&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;org81e237d&quot;&gt;Results&lt;/h2&gt;
-&lt;div id=&quot;text-org81e237d&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-org29bc187&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;org29bc187&quot;&gt;Results&lt;/h2&gt;
+&lt;div id=&quot;text-org29bc187&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
-I ran both Claude Sonnet and Haiku against 8 PTC tasks, generating both Python and λ-Tool. Both models generated valid λ-Tool on the first try over 94% of the time. The remaining ~4% were parse errors, caught instantly before any tool runs.
+I ran both Claude Sonnet and Haiku against 8 PTC tasks, generating both Python and λ-Tool. Both models generated valid λ-Tool on the first try over 96% of the time. The remaining ~4% were parse errors, caught instantly before any tool runs.
 &lt;/p&gt;
 
 &lt;p&gt;
@@ -171,9 +171,9 @@ In this experiment, every λ-Tool program that parsed also typed correctly, and 
 The full experiment setup and results are in the &lt;a href=&quot;https://github.com/matchcase/lambda-tool/raw/main/paper/main.pdf&quot;&gt;paper&lt;/a&gt;.
 &lt;/p&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-org8324efb&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;org8324efb&quot;&gt;Implementation&lt;/h2&gt;
-&lt;div id=&quot;text-org8324efb&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-orgf104852&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;orgf104852&quot;&gt;Implementation&lt;/h2&gt;
+&lt;div id=&quot;text-orgf104852&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
 &lt;a href=&quot;https://github.com/matchcase/lambda-tool&quot;&gt;λ-Tool&lt;/a&gt; is ~2,500 lines of OCaml, containing a lexer, parser, bidirectional type checker, and interpreter. The type checker has 178 tests across three suites, plus 200,000 QCheck-generated random well-typed programs, with zero counterexamples of the type system's guarantees.
 &lt;/p&gt;
@@ -202,9 +202,9 @@ The &lt;a href=&quot;https://github.com/matchcase/lambda-tool-python&quot;&gt;Py
 &lt;a href=&quot;https://github.com/matchcase/minilambda&quot;&gt;minilambda&lt;/a&gt; is a basic (~200 LoC) demo agent that uses this Python package for tool calling. Claude generates λ-Tool code, the type checker verifies it, the interpreter executes it with real Python callbacks. It processes a batch of orders, which includes charging cards and sending receipts, with a simulated ~30% card decline rate. The type system forces Claude to handle the failures, because the code won't compile otherwise.
 &lt;/p&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-orgc5ca6fe&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;orgc5ca6fe&quot;&gt;Links&lt;/h2&gt;
-&lt;div id=&quot;text-orgc5ca6fe&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-org18e63ca&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;org18e63ca&quot;&gt;Links&lt;/h2&gt;
+&lt;div id=&quot;text-org18e63ca&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;ul class=&quot;org-ul&quot;&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/matchcase/lambda-tool&quot;&gt;λ-Tool&lt;/a&gt;: OCaml type checker and interpreter&lt;/li&gt;
 &lt;li&gt;&lt;a href=&quot;https://github.com/matchcase/lambda-tool-python&quot;&gt;lambda-tool-python&lt;/a&gt;: Python package&lt;/li&gt;
@@ -213,16 +213,16 @@ The &lt;a href=&quot;https://github.com/matchcase/lambda-tool-python&quot;&gt;Py
 &lt;li&gt;&lt;a href=&quot;https://github.com/matchcase/lambda-tool/blob/main/skill.md&quot;&gt;skill.md&lt;/a&gt;: the prompt that teaches Claude to generate λ-Tool code&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/div&gt;
-&lt;/div&gt;&lt;div id=&quot;outline-container-org2f1e3d2&quot; class=&quot;outline-2&quot;&gt;
-&lt;h2 id=&quot;org2f1e3d2&quot;&gt;About Me&lt;/h2&gt;
-&lt;div id=&quot;text-org2f1e3d2&quot; class=&quot;outline-text-2&quot;&gt;
+&lt;/div&gt;&lt;div id=&quot;outline-container-org3d8ee96&quot; class=&quot;outline-2&quot;&gt;
+&lt;h2 id=&quot;org3d8ee96&quot;&gt;About Me&lt;/h2&gt;
+&lt;div id=&quot;text-org3d8ee96&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
-My name is &lt;a href=&quot;https://coldboot.org&quot;&gt;Sarthak&lt;/a&gt; and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to &lt;a href=&quot;mailto:shahsarthakw@gmail.com&quot;&gt;reach out&lt;/a&gt;.
+My name is &lt;a href=&quot;https://blog.coldboot.org/about.html&quot;&gt;Sarthak&lt;/a&gt; and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to &lt;a href=&quot;mailto:shahsarthakw@gmail.com&quot;&gt;reach out&lt;/a&gt;.
 &lt;/p&gt;
 &lt;/div&gt;
 &lt;/div&gt;</content></entry><entry><title>Parameterized Packages: The Project Completion Update</title><id>https://blog.coldboot.org/parameterized-packages-the-project-completion-update.html</id><author><name>Sarthak Shah</name><email>shahsarthakw@gmail.com</email></author><updated>2023-09-18T13:37:00Z</updated><link href="https://blog.coldboot.org/parameterized-packages-the-project-completion-update.html" rel="alternate" /><content type="html">&lt;p&gt;
 This post is a small completion update for my &lt;a href=&quot;https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz&quot;&gt;GSoC project&lt;/a&gt; on adding Parameterized Packages to &lt;a href=&quot;https://guix.gnu.org&quot;&gt;GNU Guix&lt;/a&gt;.
-You can find the source code for the same on the main &lt;a href=&quot;https://notabug.org/cel7t/guix-parameters&quot;&gt;notabug&lt;/a&gt; repository or on the &lt;a href=&quot;https://github.com/matchcase/guix-parameters/&quot;&gt;github&lt;/a&gt; mirror.
+You can find the source code for the same on the &lt;a href=&quot;https://github.com/matchcase/guix-parameters&quot;&gt;GitHub repository&lt;/a&gt;.
 This post is broken into two parts; the first is a simple overview of the uses of parameters and the second answers some commonly asked questions.
 &lt;/p&gt;&lt;div id=&quot;outline-container-org0fe00da&quot; class=&quot;outline-2&quot;&gt;
 &lt;h2 id=&quot;org0fe00da&quot;&gt;What is Package Parameterization?&lt;/h2&gt;
@@ -260,7 +260,7 @@ The predicate is a user-defined function that returns &lt;code&gt;#t&lt;/code&gt
 &lt;div id=&quot;text-orgee9ade8&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
 I have demonstrated this in great detail in &lt;a href=&quot;https://blog.coldboot.org/parameterized-packages-the-second-update.html&quot;&gt;this&lt;/a&gt; post, for a quick example please head to the section where I've parameterized a bunch of variants of Emacs (&amp;quot;What does using parameters look like?&amp;quot;).
-All of the examples in the post work and you can try them out by applying the &lt;a href=&quot;https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch&quot;&gt;parameterization patch&lt;/a&gt; to a local copy of Guix.
+All of the examples in the post work and you can try them out by applying the &lt;a href=&quot;https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch&quot;&gt;parameterization patch&lt;/a&gt; to a local copy of Guix.
 &lt;/p&gt;
 &lt;/div&gt;
 &lt;/div&gt;&lt;div id=&quot;outline-container-orga133e2b&quot; class=&quot;outline-2&quot;&gt;
@@ -383,7 +383,7 @@ I have not written texinfo documentation or unit tests for Package Parameterizat
 &lt;h3 id=&quot;orgb2cd078&quot;&gt;When will Parameters be merged to master?&lt;/h3&gt;
 &lt;div id=&quot;text-orgb2cd078&quot; class=&quot;outline-text-3&quot;&gt;
 &lt;p&gt;
-While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a &lt;a href=&quot;https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch&quot;&gt;simple patch&lt;/a&gt; that does not affect any other component of Guix. Please raise issues on the &lt;a href=&quot;https://notabug.org/cel7t/guix-parameters&quot;&gt;notabug repository&lt;/a&gt; or send me an &lt;a href=&quot;mailto:shahsarthakw@gmail.com&quot;&gt;email&lt;/a&gt; if you encounter any issues with this patch, it would greatly help with development.
+While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a &lt;a href=&quot;https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch&quot;&gt;simple patch&lt;/a&gt; that does not affect any other component of Guix. Please raise issues on the &lt;a href=&quot;https://github.com/matchcase/guix-parameters&quot;&gt;GitHub repository&lt;/a&gt; or send me an &lt;a href=&quot;mailto:shahsarthakw@gmail.com&quot;&gt;email&lt;/a&gt; if you encounter any issues with this patch, it would greatly help with development.
 &lt;/p&gt;
 &lt;/div&gt;
 &lt;/div&gt;
@@ -1233,7 +1233,7 @@ One of the projects I poured a bunch of time into was &lt;a href=&quot;https://g
 &lt;h2 id=&quot;org4728e6a&quot;&gt;&lt;i&gt;Lots&lt;/i&gt; of Websites&lt;/h2&gt;
 &lt;div id=&quot;text-org4728e6a&quot; class=&quot;outline-text-2&quot;&gt;
 &lt;p&gt;
-I worked on a &lt;i&gt;lot&lt;/i&gt; of websites during this break; &lt;a href=&quot;https://untyped.ml&quot;&gt;my personal site&lt;/a&gt;, &lt;a href=&quot;https://bits-sos.ml&quot;&gt;BITS SOS' site&lt;/a&gt; and the Journal Club's new website.
+I worked on a &lt;i&gt;lot&lt;/i&gt; of websites during this break; my personal site, BITS SOS' site and the Journal Club's new website.
 I used static site generators to build BITS SOS and JC's sites, as they provide a simple way to theme huge websites; however, these are not free of hiccups.
 Themes often come configured wrong and can cause CSS and images to not load if the paths are not set right. Luckily, there were no other major problems setting up either of them with &lt;a href=&quot;https://gohugo.io&quot;&gt;HUGO&lt;/a&gt;.
 For my personal site, I wrote the main site in &lt;a href=&quot;https://clojurescript.org&quot;&gt;ClojureScript&lt;/a&gt; (with &lt;a href=&quot;https://github.com/reagent-project/reagent&quot;&gt;Reagent&lt;/a&gt;) and the blog site in &lt;a href=&quot;https://docs.racket-lang.org/frog/index.html&quot;&gt;Frog&lt;/a&gt;. The blog (this site) is based on &lt;a href=&quot;https://blog.racket-lang.org&quot;&gt;Racket lang's blog&lt;/a&gt;.

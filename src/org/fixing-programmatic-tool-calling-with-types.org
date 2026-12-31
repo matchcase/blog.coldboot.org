@@ -2,7 +2,6 @@
 #+DATE: 2026-03-10 13:37
 #+TAGS: OCaml, Type Theory, Large Language Models, Programming Languages
 #+OPTIONS: toc:nil num:nil
-#+HAUNT_BASE_DIR: /home/hack/Documents/Code/Guile/blog
 
 Anthropic recently introduced [[https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling][Programmatic Tool Calling]], which lets Large Language Models write Python programs to orchestrate multiple tool calls with loops, conditionals, and error handling. It is a very powerful method to have an agent run a huge number of tool calls without filling up its context window, and also avoid the latency of the usual call-one-tool-at-a-time loop.
 
@@ -158,4 +157,4 @@ result = lt.run(code, executors={
 
 * About Me
 
-My name is [[https://blog.coldboot.org/about][Sarthak]] and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to [[mailto:shahsarthakw@gmail.com][reach out]].
+My name is [[https://blog.coldboot.org/about.html][Sarthak]] and I like using cross-disciplinary techniques to solve interesting problems. The ivory tower has many spires, and I like building bridges that connect them. If you have something interesting that you would like me to work on, please feel free to [[mailto:shahsarthakw@gmail.com][reach out]].

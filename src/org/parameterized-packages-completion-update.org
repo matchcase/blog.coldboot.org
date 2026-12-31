@@ -3,10 +3,9 @@
 #+DATE: 2023-09-18 13:37
 #+TAGS: Guix, GSoC, Scheme
 #+OPTIONS: toc:nil num:nil
-#+HAUNT_BASE_DIR: /home/sixtyfour/Documents/Code/Guile/blog
 
 This post is a small completion update for my [[https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz][GSoC project]] on adding Parameterized Packages to [[https://guix.gnu.org][GNU Guix]].
-You can find the source code for the same on the main [[https://notabug.org/cel7t/guix-parameters][notabug]] repository or on the [[https://github.com/matchcase/guix-parameters/][github]] mirror.
+You can find the source code for the same on the [[https://github.com/matchcase/guix-parameters][GitHub repository]].
 This post is broken into two parts; the first is a simple overview of the uses of parameters and the second answers some commonly asked questions.
 * What is Package Parameterization?
 In its current state, Package Parameterization makes it possible to add compile-time options to any Guix package, regardless of whether it was defined with support for a given compile-time option or not. This makes it a very powerful tool for hackers seeking to extend their packages in unorthodox and interesting ways. *But that's not all!* Parameters can be used to make any kind of changes to package definitions conditionally, making them very useful substitutes for unimplemented [[https://guix.gnu.org/manual/en/html_node/Package-Transformation-Options.html][package transformation options]] in a lot of cases.
@@ -19,7 +18,7 @@ The compile-time options created by parameters will be /generic/ if the author c
 The predicate is a user-defined function that returns ~#t~ or ~#f~ after checking a number of things about the package passed to it like the package's build system, inputs or arguments among other things. This helps prevent the usage of parameters on packages that they are not compatible with.
 * What does this look like in action?
 I have demonstrated this in great detail in [[https://blog.coldboot.org/parameterized-packages-the-second-update.html][this]] post, for a quick example please head to the section where I've parameterized a bunch of variants of Emacs ("What does using parameters look like?").
-All of the examples in the post work and you can try them out by applying the [[https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch][parameterization patch]] to a local copy of Guix.
+All of the examples in the post work and you can try them out by applying the [[https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch][parameterization patch]] to a local copy of Guix.
 * Reasons for trying Package Parameters
 In no particular order, here are some good reasons why you should try using Package Parameters
 ** 1. Speeding up packages that you use very often
@@ -64,7 +63,7 @@ Due to the very alpha state of parameterization, this has not yet been implement
 ** Documentation and Tests?
 I have not written texinfo documentation or unit tests for Package Parameterization yet as they're expected to change considerably in the process of being merged into master.
 ** When will Parameters be merged to master?
-While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a [[https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch][simple patch]] that does not affect any other component of Guix. Please raise issues on the [[https://notabug.org/cel7t/guix-parameters][notabug repository]] or send me an [[mailto:shahsarthakw@gmail.com][email]] if you encounter any issues with this patch, it would greatly help with development.
+While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a [[https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch][simple patch]] that does not affect any other component of Guix. Please raise issues on the [[https://github.com/matchcase/guix-parameters][GitHub repository]] or send me an [[mailto:shahsarthakw@gmail.com][email]] if you encounter any issues with this patch, it would greatly help with development.
 ** Installing the patch
 To install the patch, you will need to build a git copy of Guix. You can find instructions to do the same [[https://guix.gnu.org/manual/en/html_node/Building-from-Git.html][here]].
 After building Guix from git, copy the patch into the directory and run ~git apply parameterization.patch~ to apply it to the source.

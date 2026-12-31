@@ -18,12 +18,21 @@
   #:use-module (ice-9 rdelim)
   #:use-module (srfi srfi-19)
   #:export (date
+            kebabify
             stylesheet
             anchor
             link
             centered-image
             raw-snippet)
   #:replace (link))
+
+(define (kebabify str)
+  (string-map
+   (lambda (x)
+     (if (eq? x #\Space)
+         #\-
+         (char-downcase x)))
+   str))
 
 (define (date year month day)
   "Create a SRFI-19 date for the given YEAR, MONTH, DAY"

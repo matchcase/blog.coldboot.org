@@ -3,7 +3,6 @@
 #+DATE: 2023-08-03 13:37
 #+TAGS: Guix, GSoC, Scheme
 #+OPTIONS: toc:nil num:nil
-#+HAUNT_BASE_DIR: /home/sixtyfour/Documents/Code/Guile/blog
 
 This is the third entry in my series of blog posts about adding Parameterized Packages to [[https://guix.gnu.org/][GNU Guix]] for my [[https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz][Google Summer of Code project]]. Parameterization here refers to making it possible for packages to be built with /compile-time options/, and I have gone over the reasons and benefits for doing so in detail in the [[https://blog.coldboot.org/an-introduction-to-parameterized-packages.html][first post about Parameterized Packages]].
 

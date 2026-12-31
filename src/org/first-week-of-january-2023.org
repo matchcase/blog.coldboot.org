@@ -3,14 +3,13 @@
 #+AUTHOR:Sarthak Shah
 #+TAGS: Personal, Programming, Web
 #+OPTIONS: toc:nil num:nil
-#+HAUNT_BASE_DIR: /home/sixtyfour/Documents/Code/Guile/blog
 
 I decided to start writing a blog to talk about my ventures in programming and system administration to document my progress and motivate me to do more. This entry covers what I did in the first week of January, 2023.
 * Torus Wrapper
 One of the projects I poured a bunch of time into was [[https://github.com/matchcase/TorusWrapper][Torus Wrapper]], which was an effort to wrap transparent PNGs into tiles that can be tiled to make tiling wallpapers, tiling game assets, et cetera. A high-level overview of how this is done is that the program takes in a transparent png, finds the *biggest* rectangle /inside/ it and then wraps the parts not fitting in the rectangle atop it. Here's an example of a tile created with it:
 [[./images/tile.png]]
 * /Lots/ of Websites
-I worked on a /lot/ of websites during this break; [[https://untyped.ml][my personal site]], [[https://bits-sos.ml][BITS SOS' site]] and the Journal Club's new website.
+I worked on a /lot/ of websites during this break; my personal site, BITS SOS' site and the Journal Club's new website.
 I used static site generators to build BITS SOS and JC's sites, as they provide a simple way to theme huge websites; however, these are not free of hiccups.
 Themes often come configured wrong and can cause CSS and images to not load if the paths are not set right. Luckily, there were no other major problems setting up either of them with [[https://gohugo.io][HUGO]].
 For my personal site, I wrote the main site in [[https://clojurescript.org][ClojureScript]] (with [[https://github.com/reagent-project/reagent][Reagent]]) and the blog site in [[https://docs.racket-lang.org/frog/index.html][Frog]]. The blog (this site) is based on [[https://blog.racket-lang.org][Racket lang's blog]].

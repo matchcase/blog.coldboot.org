@@ -4,9 +4,29 @@
              (haunt builder assets)
              (haunt post)
              (haunt site)
+             (ice-9 match)
+             (srfi srfi-19)
              (html-prime)
              (theme)
              (utils))
+
+(define* (atom-feeds-by-tag/kebab #:key
+                                  (prefix "feeds/tags")
+                                  (filter posts/reverse-chronological)
+                                  (last-updated (current-date))
+                                  (max-entries 20)
+                                  (blog-prefix ""))
+  (lambda (site posts)
+    (map (match-lambda
+           ((tag . posts)
+            ((atom-feed #:file-name (string-append prefix "/" (kebabify tag) ".xml")
+                        #:subtitle (string-append "Tag: " tag)
+                        #:filter filter
+                        #:last-updated last-updated
+                        #:max-entries max-entries
+                        #:blog-prefix blog-prefix)
+             site posts)))
+         (posts/group-by-tag posts))))
 
 (define %collections
   `(("Recent Posts" "index.html" ,posts/reverse-chronological)))
@@ -21,15 +41,15 @@
                          width: 250px; padding-top: 20px; padding-bottom: 20px")))
          (div (@ (style "flex: 1 1 auto; padding-left: 30px"))
               (h2 "Hello 👋")
-              (p "My name is Sarthak, and I like computers, mathematics, pixel art and music.")
-              (p "I am currently based in Tokyo, and I was previously conducting research in AI and Cybersecurity at the Department of Computer Science of the University of Oxford.")
-              (p "In addition to that, I worked on "
-                 ,(anchor "Parameterized Packages" "https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz")
-                 " as a " 
-                 ,(anchor "GSoC" "https://summerofcode.withgoogle.com") 
-                 " intern at "
-                 ,(anchor "GNU Guix" "https://guix.gnu.org")
-                 ", and I have also worked as an assistant HPC admin, and a Security Engineering Intern at Mercari, Inc.")
+              (p "I’m Sarthak Shah, a Security Engineer at Citadel AI in Tokyo. I like mathematics, pixel art and music.")
+              (p "I study AI security, agent runtimes and ML theory.")
+              (p "I previously worked on Bluetooth fuzzing with Prof. Kasper Rasmussen at Oxford’s Department of Computer Science and on "
+                 ,(anchor "parameterized packages" "https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz")
+                 " for GNU Guix during Google Summer of Code 2023.")
+              (p "Find my work at "
+                 ,(anchor "coldboot.org" "https://coldboot.org")
+                 " or on " ,(anchor "GitHub" "https://github.com/matchcase")
+                 ", and follow me on " ,(anchor "X" "https://x.com/matchescase") ".")
               (p "The sprite on the left is Hirasawa Yui from the manga series " (i"K-On!") ", made in a "(i "Yume Nikki") "-esque style.")))))
 
 (site #:title "(blog . (coldboot . org))"
@@ -40,7 +60,7 @@
       #:readers (list html-reader-prime)
       #:builders (list (blog #:theme lispy-theme #:collections %collections)
                        (atom-feed)
-                       (atom-feeds-by-tag)
+                       (atom-feeds-by-tag/kebab)
                        about-page
                        (static-directory "css")
                        (static-directory "js")

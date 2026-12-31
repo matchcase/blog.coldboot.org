@@ -4,7 +4,7 @@ tags: Guix, GSoC, Scheme
 ---
 <p>
 This post is a small completion update for my <a href="https://summerofcode.withgoogle.com/programs/2023/projects/heQYLzrz">GSoC project</a> on adding Parameterized Packages to <a href="https://guix.gnu.org">GNU Guix</a>.
-You can find the source code for the same on the main <a href="https://notabug.org/cel7t/guix-parameters">notabug</a> repository or on the <a href="https://github.com/matchcase/guix-parameters/">github</a> mirror.
+You can find the source code for the same on the <a href="https://github.com/matchcase/guix-parameters">GitHub repository</a>.
 This post is broken into two parts; the first is a simple overview of the uses of parameters and the second answers some commonly asked questions.
 </p>
 <div id="outline-container-org0fe00da" class="outline-2">
@@ -45,7 +45,7 @@ The predicate is a user-defined function that returns <code>#t</code> or <code>#
 <div class="outline-text-2" id="text-orgee9ade8">
 <p>
 I have demonstrated this in great detail in <a href="https://blog.coldboot.org/parameterized-packages-the-second-update.html">this</a> post, for a quick example please head to the section where I've parameterized a bunch of variants of Emacs ("What does using parameters look like?").
-All of the examples in the post work and you can try them out by applying the <a href="https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch">parameterization patch</a> to a local copy of Guix.
+All of the examples in the post work and you can try them out by applying the <a href="https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch">parameterization patch</a> to a local copy of Guix.
 </p>
 </div>
 </div>
@@ -170,7 +170,7 @@ I have not written texinfo documentation or unit tests for Package Parameterizat
 <h3 id="orgb2cd078">When will Parameters be merged to master?</h3>
 <div class="outline-text-3" id="text-orgb2cd078">
 <p>
-While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a <a href="https://notabug.org/cel7t/guix-parameters/raw/master/parameterization.patch">simple patch</a> that does not affect any other component of Guix. Please raise issues on the <a href="https://notabug.org/cel7t/guix-parameters">notabug repository</a> or send me an <a href="mailto:shahsarthakw@gmail.com">email</a> if you encounter any issues with this patch, it would greatly help with development.
+While Package Parameterization itself works great, among other things a host of tools for writing parameterized packages more easily and measuring the complexity of parameterized packages are necessary before this project is merged to master. In the meantime, I would really appreciate feedback and bug reports on the current parameterized packages patch. It can be added to a source install of Guix with a <a href="https://github.com/matchcase/guix-parameters/blob/master/parameterization.patch">simple patch</a> that does not affect any other component of Guix. Please raise issues on the <a href="https://github.com/matchcase/guix-parameters">GitHub repository</a> or send me an <a href="mailto:shahsarthakw@gmail.com">email</a> if you encounter any issues with this patch, it would greatly help with development.
 </p>
 </div>
 </div>

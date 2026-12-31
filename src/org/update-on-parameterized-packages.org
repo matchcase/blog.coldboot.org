@@ -1,7 +1,6 @@
 #+TITLE:Parameterized Packages: An Update
 #+DATE: 2023-06-22 13:40
 #+TAGS: Guix, GSoC, Scheme
-#+HAUNT_BASE_DIR: /home/sixtyfour/Documents/Code/Guile/blog
 
 I started work on adding [[https://guix.gnu.org/blog/2023/parameterized-packages-for-gnu-guix/][Parameterized Packages]] to GNU Guix 3 weeks ago, and this post is a short status update on the things I've done so far.
 * Summary of additions
